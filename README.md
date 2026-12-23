@@ -1,101 +1,46 @@
-# Kelvaroq
+# Series Graphics Fixes 1
 
-Kelvaroq runs Xbox Series games on a Windows PC with Direct3D 12. This repository holds the sources of version
-**0.3.1-test.46**, the last release, together with a ready-to-run build.
+An independent Windows x64 engine update for [fablinoo/kelvaroq 0.3.1-test.46](https://github.com/fablinoo/kelvaroq/tree/233b89f471d19053ba3a5dbb10b76ae06cf6e372). This is a community build, published independently of the upstream maintainers. Modified 23 December 2026.
 
-| Folder | What it is |
-| --- | --- |
-| [`engine/`](engine) | The engine (Rust workspace): `kelvaroq-engine.exe` and its `kelvaroq-watch.exe` helper. |
-| [`launcher/`](launcher) | The launcher (`Kelvaroq.exe`), the command line tool (`kelvaroq-cli.exe`) with its MCP server, the desktop companion and the NVIDIA profile tool. |
-| [`bin/`](bin) | The prebuilt 0.3.1-test.46 for Windows x64: our programs (unsigned) and every runtime file they need. |
-| [`benchmarks/`](benchmarks) | Benchmark results shared by testers, one JSON file per release, anonymised. |
+## Changes
 
-You need your own copy of the Xbox Series version of a game you own. Kelvaroq never supplies, downloads or changes game files.
+- **Hair** — Snapshot the CPU colour tables when recording commands so characters are less likely to swap hair colours for a frame. The first upload can still use the old timing before the shader identifies its textures.
+- **Canal banks** — Correct displaced terrain triangles and their shadows on eligible 32-lane GPU paths. This addresses geometry at the water's edge. Water rendering itself is unchanged.
+- **Phone gallery** — Synchronize 960 × 536 phone captures to address black patches at the top of new selfies and landscape photos. Photos already saved with black pixels cannot be repaired by this update.
 
-## Requirements
+## Install the engine update
 
-- Windows 10 21H2 (build 19044) or later; Windows 11 is recommended.
-- A processor with AVX2 (x86-64-v3); 6 cores or more and 16 GB of RAM are recommended.
-- A Direct3D 12 graphics card with Shader Model 6.6 and mesh shaders: NVIDIA GeForce RTX 20 series, AMD Radeon RX 6000 series, Intel Arc, or newer. 8 GB of video memory or more is recommended.
+1. Close the game and launcher. Make a separate copy of the original **0.3.1-test.46** Windows x64 portable folder. Use the version linked above, with its original runtime and shaders.
+2. Download **Series-Graphics-Fixes-1-windows-x64-update.zip** from the release assets. The engine is unsigned. Check the archive against **SHA256SUMS.txt** using PowerShell's `Get-FileHash`.
+3. Extract the archive. Copy the two files from its **native** folder into the **native** folder of your duplicate installation, replacing the engine and build receipt there.
+4. Start the launcher from the duplicate. Shader preparation may run again. To roll back, close the duplicate and use the untouched original. Both copies can share settings and saves.
 
-## Run the prebuilt version
+The update requires the original launcher and dependencies. No game files, saved photos, runtime DLLs or personal logs are included. The launcher expects the original engine filename. The community engine uses a separate title and icon.
 
-1. Download the repository (**Code › Download ZIP**, or `git clone`) and copy the `bin/` folder anywhere on your PC.
-2. Start `bin\Kelvaroq.exe`. The programs are not signed, so Windows SmartScreen may ask for confirmation (**More info › Run anyway**).
-3. On first start the launcher checks your hardware (**Settings › Hardware**). Add the folder of your game, apply the recommended settings and press **Play**.
+## Checks and limitations
 
-In game, **F10** opens the in-game menu. The user documentation is in [`launcher/docs/`](launcher/docs/overview.md); it is also shipped in `bin/docs/`.
+Each patch and the combined engine passed `cargo check`. Offline testing covered upload reuse, translation of terrain programs and synthetic photo readback. Visual results can vary with the scene, hardware and aspect ratio. No full gameplay or performance certification is implied. The upstream translator marks its corpus comparison as pending. The stock source also defaults to a different AMD indirect guard setting from the original prebuilt engine.
 
-### AMD graphics cards
+For a comparison, look at two characters in one scene, turn the camera along a canal retaining wall, then take and reopen a new selfie with sky at the top. Report the version, GPU family and reproduction steps. Avoid uploading saves, personal logs or shader caches.
 
-The engine's "indirect guard" is a safety barrier that can cost a lot of frames per second on AMD Radeon cards. The
-source in this repository turns it off by default on every card (`KELVAROQ_INDIRECT_GUARD=1` turns it back on).
-The prebuilt engine in `bin/` was built before that change and still turns it on for Radeon cards:
-[`bin/amd-fps-fix.bat`](bin/amd-fps-fix.bat) switches it off for your Windows account (`KELVAROQ_INDIRECT_GUARD=0`),
-switches it back on, or checks whether the last game used it. It changes no Kelvaroq or game file. If the game
-starts crashing with the fix on, run it again and choose 2. An engine built from this source needs no fix.
+## Build and license
 
-### Command line and MCP
+The matching engine source is included in **Series-Graphics-Fixes-1-source.zip**. Build from its root using Windows x64, MSVC with the C++ desktop tools, a Windows SDK with DXC and the pinned Rust toolchain. Run the following in a new PowerShell session.
 
 ```powershell
-bin\kelvaroq-cli.exe --help
-bin\kelvaroq-cli.exe mcp --print-config   # settings to plug the MCP server into an AI agent
+Set-Location engine
+$env:KELVAROQ_COMMIT = '233b89f + Series Graphics Fixes 1'
+$env:CARGO_PROFILE_RELEASE_DEBUG = '0'
+$env:CARGO_ENCODED_RUSTFLAGS = @('-C','target-cpu=x86-64-v3',"--remap-path-prefix=$env:USERPROFILE=local",'-C','link-arg=/PDBALTPATH:%_PDB%') -join [char]31
+cargo build --locked --release -p kelvaroq-engine --bin kelvaroq-engine
 ```
 
-See [`launcher/docs/cli.md`](launcher/docs/cli.md) and [`launcher/docs/mcp.md`](launcher/docs/mcp.md).
-
-## Build from source
-
-### Tools
-
-- [Visual Studio 2022 Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/) with **Desktop development with C++** (MSVC v143 and a Windows 10/11 SDK).
-- [rustup](https://rustup.rs). The engine pins Rust **1.98.1** in `engine/rust-toolchain.toml`; rustup installs it on the first build. The launcher builds with any stable Rust from 1.88.
-- [Python 3.11+](https://www.python.org/downloads/) on `PATH`: the launcher's build script compiles the desktop companion with the C# compiler of the .NET Framework that comes with Windows.
-- Git Bash (from [Git for Windows](https://git-scm.com/download/win)) for the shell scripts.
-
-### Engine
-
-```bash
-cd engine
-cargo build --locked --release -p kelvaroq-engine --bin kelvaroq-engine --bin kelvaroq-watch
-```
-
-The programs land in `engine/target/release/`. To rebuild the exact release binaries, with the profile-guided
-optimization the release uses, run `bash pgo/build.sh` instead: the programs land in
-`engine/target/x86_64-pc-windows-msvc/release/`.
-
-### Launcher
-
-```bash
-cd launcher
-cargo build --locked --release
-```
-
-The programs land in `launcher/target/release/`.
-
-### Run your build
-
-Copy your programs into a copy of `bin/`, renamed as the package names them:
-
-| Build output | In `bin/` |
-| --- | --- |
-| `engine/target/.../kelvaroq-engine.exe` | `native/kelvaroq-engine.exe` |
-| `engine/target/.../kelvaroq-watch.exe` | `native/kelvaroq-watch.exe` |
-| `launcher/target/release/kelvaroq-launcher.exe` | `Kelvaroq.exe` |
-| `launcher/target/release/kelvaroq.exe` | `kelvaroq-cli.exe` |
-| `launcher/target/release/kelvaroq-desktop.exe` | `kelvaroq-desktop.exe` |
-| `launcher/target/release/kelvaroq-nvprofile.exe` | `kelvaroq-nvprofile.exe` |
-| `launcher/target/release/kelvaroq_simd.dll`, `kelvaroq_pq.dll` | same names |
-
-Then start `Kelvaroq.exe`. `launcher/scripts/package_windows.py` assembles the complete portable package from a
-release build of both; run it with `--help` for its options.
+The engine is licensed under GPL-3.0-or-later. See LICENSE, engine/NOTICE, engine/THIRD_PARTY.md and engine/licenses for authorship, additional terms and third-party licenses. Upstream names identify compatibility and attribution only.
 
 ## Credits
 
-AI tools used: Moon AI (https://realmoon.ai).
-
-## License
-
-Kelvaroq is free software under the **GNU General Public License v3.0 or later** ([`LICENSE`](LICENSE)).
-Third-party components keep their own licenses: see `NOTICE`, `THIRD_PARTY.md` and `licenses/` in each folder,
-and [`bin/THIRD_PARTY.md`](bin/THIRD_PARTY.md) for the runtime files shipped in `bin/`.
+- The upstream engine contributors and the projects credited in NOTICE.
+- Hair colour diagnosis and shader bindings by pedrovl97-netizen in LarpCity issue 3450, also described in [Vodka PR 1881](https://github.com/skuza-oss/vodka/pull/1881).
+- Terrain analysis and algorithm by isitrunningonounce in [LarpCity issue 3609](https://git.gtahub.st/gamingwithhomie69/larpcity/issues/3609) and [PR 2978](https://git.gtahub.st/gamingwithhomie69/larpcity/pulls/2978).
+- Cross-list readback diagnosis from [ka1qux/clancy-larp](https://github.com/ka1qux/clancy-larp/commit/8c114b887a12791786522ac7e99bba035e1eb7fe).
+- Integration, testing and release preparation assisted by OpenAI Codex.

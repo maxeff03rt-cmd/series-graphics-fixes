@@ -185,7 +185,7 @@ fn create_launch_window(x: i32, y: i32, width: i32, height: i32) -> Result<Windo
         let hwnd = CreateWindowExW(
             WS_EX_NOREDIRECTIONBITMAP | WS_EX_APPWINDOW,
             CLASS_NAME,
-            w!("Kelvaroq"),
+            w!("Series Graphics Fixes"),
             WS_POPUP,
             x,
             y,

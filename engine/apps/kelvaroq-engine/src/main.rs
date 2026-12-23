@@ -28,7 +28,7 @@ use kelvaroq_hle::platform::processors::power::{self, Phase};
 #[command(
     name = "kelvaroq-engine",
     version,
-    about = "Kelvaroq's engine: an Xbox Series title running natively on Windows"
+    about = "Series Graphics Fixes (community engine update for Windows)"
 )]
 struct Cli {
     #[command(subcommand)]
@@ -425,7 +425,7 @@ fn start_session(prepare: bool) {
     kelvaroq_hle::diag::start_memory::start();
     kelvaroq_hle::memory::census::begin();
     kelvaroq_hle::settings::watch_driver_cache(if prepare { prepare::player_capabilities() } else { None }, false);
-    let engine = format!("kelvaroq {} {}", env!("CARGO_PKG_VERSION"), env!("KELVAROQ_COMMIT"));
+    let engine = format!("Series Graphics Fixes {} {}", env!("CARGO_PKG_VERSION"), env!("KELVAROQ_COMMIT"));
     match &log {
         Ok(path) => tracing::info!("session: {engine}, log {}", path.display()),
         Err(e) => tracing::warn!("session: {engine}; no session log ({e}): the run logs to stderr alone and writes no crash report"),

@@ -4,8 +4,6 @@
 use std::path::PathBuf;
 
 const LANGUAGE: u16 = 0x0409;
-const RT_ICON: u16 = 3;
-const RT_GROUP_ICON: u16 = 14;
 const RT_VERSION: u16 = 16;
 const RT_MANIFEST: u16 = 24;
 
@@ -35,7 +33,6 @@ const MANIFEST: &str = r#"<?xml version="1.0" encoding="UTF-8" standalone="yes"?
 "#;
 
 pub fn run() {
-    println!("cargo:rerun-if-changed=assets/kelvaroq.ico");
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-env-changed=KELVAROQ_RES_BREAK");
     let windows = std::env::var("CARGO_CFG_TARGET_OS").as_deref() == Ok("windows");
@@ -43,10 +40,9 @@ pub fn run() {
     if !windows || !msvc {
         return;
     }
-    let ico = std::fs::read("assets/kelvaroq.ico").expect("assets/kelvaroq.ico");
     let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "0.0.0".into());
-    let description = if std::env::var_os("KELVAROQ_RES_BREAK").is_some() { "Engine" } else { "Kelvaroq" };
-    let res = resources(&ico, &version, description);
+    let description = if std::env::var_os("KELVAROQ_RES_BREAK").is_some() { "Engine" } else { "Series Graphics Fixes" };
+    let res = resources(&version, description);
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR")).join("kelvaroq-engine.res");
     std::fs::write(&out, res).expect("writing the resources");
     println!("cargo:rustc-link-arg-bin=kelvaroq-engine={}", out.display());
@@ -109,12 +105,12 @@ fn version_info(version: &str, description: &str) -> Vec<u8> {
     }
     let file_version = format!("{}.{}.{}.0", n[0], n[1], n[2]);
     let strings: Vec<Vec<u8>> = [
-        ("CompanyName", "Kelvaroq"),
+        ("CompanyName", "Community contributors"),
         ("FileDescription", description),
         ("FileVersion", file_version.as_str()),
         ("InternalName", "kelvaroq-engine"),
         ("OriginalFilename", "kelvaroq-engine.exe"),
-        ("ProductName", "Kelvaroq"),
+        ("ProductName", "Series Graphics Fixes"),
         ("ProductVersion", version),
     ]
     .iter()
@@ -128,27 +124,12 @@ fn version_info(version: &str, description: &str) -> Vec<u8> {
     block("VS_VERSION_INFO", &fixed, false, &[string_info, var_info])
 }
 
-fn resources(ico: &[u8], version: &str, description: &str) -> Vec<u8> {
-    let word = |at: usize| u16::from_le_bytes([ico[at], ico[at + 1]]);
-    let dword = |at: usize| u32::from_le_bytes([ico[at], ico[at + 1], ico[at + 2], ico[at + 3]]);
-    assert!(ico.len() >= 6 && word(0) == 0 && word(2) == 1, "an .ico file");
-    let count = word(4) as usize;
+fn resources(version: &str, description: &str) -> Vec<u8> {
+    // Use the system default icon for this independent build.
     let mut out = vec![0u8; 32];
     out[4] = 32;
     out[8..10].copy_from_slice(&[0xff, 0xff]);
     out[12..14].copy_from_slice(&[0xff, 0xff]);
-    let mut group = Vec::new();
-    group.extend_from_slice(&[0, 0, 1, 0]);
-    group.extend_from_slice(&(count as u16).to_le_bytes());
-    for i in 0..count {
-        let at = 6 + 16 * i;
-        let (size, offset) = (dword(at + 8) as usize, dword(at + 12) as usize);
-        let id = (i + 1) as u16;
-        entry(&mut out, RT_ICON, id, 0x1010, &ico[offset..offset + size]);
-        group.extend_from_slice(&ico[at..at + 12]);
-        group.extend_from_slice(&id.to_le_bytes());
-    }
-    entry(&mut out, RT_GROUP_ICON, 1, 0x1030, &group);
     entry(&mut out, RT_VERSION, 1, 0x0030, &version_info(version, description));
     entry(&mut out, RT_MANIFEST, 1, 0x1030, MANIFEST.as_bytes());
     out

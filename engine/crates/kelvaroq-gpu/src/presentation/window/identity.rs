@@ -24,7 +24,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 use windows::core::{BOOL, PCWSTR};
 
-pub const ENGINE: &str = "Kelvaroq";
+pub const ENGINE: &str = "Series Graphics Fixes";
 
 const GAME_CONFIG_FILE: &str = "MicrosoftGame.config";
 

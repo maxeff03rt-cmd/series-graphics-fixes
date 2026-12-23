@@ -618,7 +618,7 @@ impl Renderer {
                 dc.DrawText(&wide(words), format, &r, b, D2D1_DRAW_TEXT_OPTIONS_NONE, DWRITE_MEASURING_MODE_NATURAL);
             };
             let under = h * (MARK_AT.1 + 0.20) + 22.0;
-            text("Kelvaroq", &self.fonts.wordmark, rect(0.0, under, w, 36.0), TEXT, 1.0);
+            text("Series Graphics Fixes", &self.fonts.wordmark, rect(0.0, under, w, 36.0), TEXT, 1.0);
             let margin = MARGIN;
             let line = h - 84.0;
             let (sw, sh) = (tokens::shape::slant::WIDTH, tokens::shape::slant::HEIGHT);
