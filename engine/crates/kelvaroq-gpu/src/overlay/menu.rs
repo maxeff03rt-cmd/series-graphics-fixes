@@ -576,7 +576,7 @@ fn lay_out(out: &mut DrawList, font: &Font, m: &Sheet, size: [u32; 2]) {
     p.upright(RAIL, 0., H, c(dark::EDGE, 1.));
     let mark = *font.mark(Mark::Header);
     p.out.mark(font, Mark::Header, p.x(22.), (p.y(37.) - mark.height as f32 / 2.).round(), c(dark::ACCENT, 1.));
-    p.text(Style::Title, "Series FX", 58., 32., RAIL - 70., c(dark::INK, 1.));
+    p.text(Style::Title, "FIX1BABY", 58., 32., RAIL - 70., c(dark::INK, 1.));
     p.caps(&m.settings, 58., 54., c(dark::FAINT, 1.));
     let pages = m.tabs.len();
     let shown: Vec<usize> = m.search.as_ref().map_or_else(|| (0..pages).collect(), |search| search.pages.clone());
@@ -768,9 +768,10 @@ fn lay_out(out: &mut DrawList, font: &Font, m: &Sheet, size: [u32; 2]) {
     }
     if m.count == 0 && m.search.is_none() {
         p.out.mark(font, Mark::Large, p.x(MAIN + 30.), p.y(BODY + 35.), c(dark::ACCENT, 1.));
-        p.text(Style::Title, "Series FX", MAIN + 30., BODY + 148., 400., c(dark::INK, 1.));
+        p.text(Style::Title, "FIX1BABY", MAIN + 30., BODY + 148., 400., c(dark::INK, 1.));
         p.text(Style::Pixel, &format!("V{}", env!("CARGO_PKG_VERSION")), MAIN + 30., BODY + 178., 300., c(dark::ACCENT, 1.));
         p.caps("The Kelvaroq contributors", MAIN + 30., BODY + 204., c(dark::FAINT, 1.));
+        p.text(Style::Strong, "NVIDIA RTX™  ·  NVIDIA DLSS, NGX and Reflex", MAIN + 30., BODY + 232., 450., c(dark::FAINT, 1.));
     }
     p.hints(&m.footer, MAIN, H - 30., W - 32. - MAIN);
     if let Some(d) = &m.dropdown {

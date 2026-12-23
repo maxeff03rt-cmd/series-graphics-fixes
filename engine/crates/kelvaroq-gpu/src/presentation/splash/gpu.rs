@@ -618,7 +618,7 @@ impl Renderer {
                 dc.DrawText(&wide(words), format, &r, b, D2D1_DRAW_TEXT_OPTIONS_NONE, DWRITE_MEASURING_MODE_NATURAL);
             };
             let under = h * (MARK_AT.1 + 0.20) + 22.0;
-            text("Series Graphics Fixes", &self.fonts.wordmark, rect(0.0, under, w, 36.0), TEXT, 1.0);
+            text("FIX1BABY", &self.fonts.wordmark, rect(0.0, under, w, 36.0), TEXT, 1.0);
             let margin = MARGIN;
             let line = h - 84.0;
             let (sw, sh) = (tokens::shape::slant::WIDTH, tokens::shape::slant::HEIGHT);
@@ -643,7 +643,7 @@ impl Renderer {
                 dc.FillRectangle(&D2D_RECT_F { left: fill.left, top: fill.top - 3.0, right: fill.right, bottom: fill.bottom + 3.0 }, b);
                 dc.FillRectangle(&fill, &self.gradient);
             }
-            text("THE KELVAROQ CONTRIBUTORS", &self.fonts.footer, rect(margin, h - 36.0, w - 2.0 * margin, 22.0), FAINT, 1.0);
+            text("NVIDIA RTX™  ·  NVIDIA DLSS, NGX and Reflex", &self.fonts.footer, rect(margin, h - 36.0, w - 2.0 * margin, 22.0), MUTED, 1.0);
             dc.EndDraw(None, None)?;
         }
         Ok(())

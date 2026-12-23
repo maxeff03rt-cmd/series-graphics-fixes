@@ -253,7 +253,7 @@ fn header(
         Style::Strong,
         end + 6.0 * s,
         mid + strong.cap / 2.0,
-        "Series FX",
+        "FIX1BABY",
         c(INK, 1.0),
         0.0,
     );

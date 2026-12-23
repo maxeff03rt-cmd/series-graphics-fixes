@@ -365,7 +365,7 @@ fn header(out: &mut DrawList, font: &Font, w: &Words, advanced: bool, x: f32, y:
     let mark = font.mark(Mark::Small);
     let end = out.mark(font, Mark::Small, x, mid - mark.height as f32 / 2.0, c(ACCENT, 1.0));
     let strong = font.face(Style::Strong);
-    let mut left = out.text(font, Style::Strong, end + 6.0 * s, mid + strong.cap / 2.0, "Series FX", c(INK, 1.0), 0.0);
+    let mut left = out.text(font, Style::Strong, end + 6.0 * s, mid + strong.cap / 2.0, "FIX1BABY", c(INK, 1.0), 0.0);
     let small = font.face(Style::Small);
     let cap_w = kit::key_width(font, &w.key, s);
     let cap = kit::key(out, font, &w.key, x + width - cap_w, mid, s, c(INK, 0.9));

@@ -41,7 +41,7 @@ pub fn run() {
         return;
     }
     let version = std::env::var("CARGO_PKG_VERSION").unwrap_or_else(|_| "0.0.0".into());
-    let description = if std::env::var_os("KELVAROQ_RES_BREAK").is_some() { "Engine" } else { "Series Graphics Fixes" };
+    let description = if std::env::var_os("KELVAROQ_RES_BREAK").is_some() { "Engine" } else { "FIX1BABY" };
     let res = resources(&version, description);
     let out = PathBuf::from(std::env::var_os("OUT_DIR").expect("OUT_DIR")).join("kelvaroq-engine.res");
     std::fs::write(&out, res).expect("writing the resources");
@@ -110,7 +110,7 @@ fn version_info(version: &str, description: &str) -> Vec<u8> {
         ("FileVersion", file_version.as_str()),
         ("InternalName", "kelvaroq-engine"),
         ("OriginalFilename", "kelvaroq-engine.exe"),
-        ("ProductName", "Series Graphics Fixes"),
+        ("ProductName", "FIX1BABY"),
         ("ProductVersion", version),
     ]
     .iter()
